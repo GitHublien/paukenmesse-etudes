@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paukenmesse - Etudes</title>
+<style>
+ :root{--or:#c9a227;--fond:#14110c;--pan:#1f1a12;--txt:#f0e8d8;--solo:#e05b4b;--vert:#2ecc71;}
+ *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+ body{background:var(--fond);color:var(--txt);font-family:Georgia,serif;min-height:100vh;padding-bottom:300px;}
+ header{background:var(--pan);border-bottom:2px solid var(--or);padding:14px;text-align:center;}
+ header h1{color:var(--or);font-size:1.15rem;font-weight:normal;letter-spacing:1px;}
+ header .s{font-size:.78rem;opacity:.7;margin-top:3px;}
+ .sect{padding:8px 14px 2px;color:var(--or);font-size:.78rem;letter-spacing:1px;opacity:.85;margin-top:6px;}
+ .item{display:flex;align-items:center;gap:12px;background:var(--pan);margin:8px 12px;padding:15px 13px;border-radius:12px;border:1px solid #3a3122;cursor:pointer;}
+ .item:hover,.item.on{border-color:var(--or);background:#2a2113;}
+ .item .num{flex-shrink:0;width:38px;height:38px;border-radius:50%;background:#2a2318;border:1px solid var(--or);color:var(--or);display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:bold;}
+ .item.on .num{background:var(--or);color:#14110c;}
+ .item .nm{flex:1;font-size:.98rem;line-height:1.25;}
+ .item .ico{font-size:1.25rem;opacity:.8;}
+ .item.vid{border-color:var(--solo);} .item.vid .num{border-color:var(--solo);color:var(--solo);}
+ #player{position:fixed;left:0;right:0;bottom:0;background:var(--pan);border-top:2px solid var(--or);padding:8px 12px 10px;box-shadow:0 -4px 22px rgba(0,0,0,.55);max-height:64vh;overflow:auto;}
+ #now{font-size:.85rem;color:var(--or);margin-bottom:5px;text-align:center;min-height:18px;}
+ audio,video{width:100%;} video{max-height:34vh;border-radius:8px;background:#000;margin-bottom:5px;}
+ .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px;align-items:center;}
+ .grp{display:flex;align-items:center;gap:5px;background:#171309;border:1px solid #3a3122;border-radius:9px;padding:5px 7px;}
+ .grp .lbl{font-size:.72rem;opacity:.7;}
+ .tb{background:#2a2318;color:var(--txt);border:1px solid #3a3122;border-radius:7px;padding:7px 10px;font-size:.85rem;cursor:pointer;font-family:inherit;}
+ .tb:hover{border-color:var(--or);}
+ .tb.on{background:var(--or);color:#14110c;font-weight:bold;}
+ .tb.ab{min-width:34px;} .tmv{font-size:.74rem;opacity:.8;min-width:42px;text-align:center;}
+ #mkList{display:flex;flex-wrap:wrap;gap:5px;width:100%;margin-top:4px;}
+ .mk{background:rgba(46,204,113,.16);border:1px solid var(--vert);color:#bfe;border-radius:8px;padding:5px 9px;font-size:.78rem;cursor:pointer;display:flex;gap:6px;align-items:center;}
+ .mk .x{opacity:.6;font-weight:bold;}
+ .hint{font-size:.68rem;opacity:.5;width:100%;margin-top:2px;}
+</style></head><body>
+<header><h1>PAUKENMESSE - Etudes</h1><div class="s">Mickael Guedj - boucle A-B, marqueurs, vitesse</div></header>
+<div id="list"></div>
+<div id="player">
+  <div id="now">Choisis un morceau ci-dessus</div>
+  <video id="vid" controls playsinline style="display:none"></video>
+  <audio id="aud" controls></audio>
+  <div class="tools">
+    <div class="grp">
+      <span class="lbl">Boucle</span>
+      <button class="tb ab" id="setA">A</button><span class="tmv" id="tA">--:--</span>
+      <button class="tb ab" id="setB">B</button><span class="tmv" id="tB">--:--</span>
+      <button class="tb" id="loopBtn">Boucle OFF</button>
+      <button class="tb" id="clrAB">X</button>
+    </div>
+    <div class="grp">
+      <span class="lbl">Vitesse</span>
+      <button class="tb sp" data-r="0.5">0.5x</button>
+      <button class="tb sp" data-r="0.75">0.75x</button>
+      <button class="tb sp" data-r="0.9">0.9x</button>
+      <button class="tb sp on" data-r="1">1x</button>
+    </div>
+    <div class="grp"><button class="tb" id="addMk">+ Marqueur</button></div>
+    <div id="mkList"></div>
+    <div class="hint">Astuce : lance la lecture, pose A au debut du passage et B a la fin, puis active "Boucle". Les marqueurs sont sauvegardes.</div>
+  </div>
+</div>
+<script>
+const ITEMS=[{"file": "01-kyrie.mp3", "num": "1", "name": "Kyrie - Mixte piano / chant", "video": false}, {"file": "02b-gloria-quitollis-autre.mp3", "num": "2.1", "name": "Gloria - Qui tollis (mon air), autre version chantee", "video": false}, {"file": "02-gloria.mp3", "num": "2", "name": "Gloria - Mixte piano / chant", "video": false}, {"file": "03-credo.mp3", "num": "3", "name": "Credo - Mixte piano / chant", "video": false}, {"file": "04-benedictus.mp3", "num": "4", "name": "Benedictus - Mixte piano / chant", "video": false}, {"file": "05-agnus.mp3", "num": "5", "name": "Agnus Dei - Mixte piano / chant", "video": false}, {"file": "06-integrale.mp3", "num": "6", "name": "Integrale - tout l'ouvrage (piano / chant)", "video": false}, {"file": "07-reference-audio.mp3", "num": "7", "name": "Reference AUDIO - Paukenmesse (Heras-Casado)", "video": false}, {"file": "08-reference-video.mp4", "num": "8", "name": "Reference VIDEO - Paukenmesse (Heras-Casado)", "video": true}];
+const list=document.getElementById('list'),aud=document.getElementById('aud'),vid=document.getElementById('vid'),now=document.getElementById('now');
+let media=aud, curFile=null, curRate=1, A=null, B=null, loopOn=false;
+function fmt(s){ if(s==null||isNaN(s))return '--:--'; s=Math.max(0,s); const m=Math.floor(s/60),x=Math.floor(s%60); return m+':'+(x<10?'0':'')+x; }
+function section(t){const d=document.createElement('div');d.className='sect';d.textContent=t;list.appendChild(d);}
+function add(it,i){
+  const row=document.createElement('div');row.className='item'+(it.video?' vid':'');row.dataset.i=i;
+  row.innerHTML='<div class="num">'+it.num+'</div><div class="nm"></div><div class="ico">'+(it.video?'video':'audio')+'</div>';
+  row.querySelector('.nm').textContent=it.name; row.onclick=function(){play(i);};list.appendChild(row);
+}
+section('MES PARTIES (piano + chant)');
+ITEMS.forEach(function(it,i){ if(['1','2','2.1','3','4','5'].includes(it.num)) add(it,i); });
+section('INTEGRALE');
+ITEMS.forEach(function(it,i){ if(it.num==='6') add(it,i); });
+section('REFERENCE (Heras-Casado)');
+ITEMS.forEach(function(it,i){ if(['7','8'].includes(it.num)) add(it,i); });
+function setRate(){ try{ media.playbackRate=curRate; media.preservesPitch=true; media.mozPreservesPitch=true; media.webkitPreservesPitch=true; }catch(e){} }
+function play(i){
+  const it=ITEMS[i],src=encodeURI(it.file);
+  document.querySelectorAll('.item').forEach(function(r){r.classList.toggle('on',+r.dataset.i===i);});
+  if(it.video){ aud.pause();aud.style.display='none';vid.style.display='block';vid.src=src;media=vid;vid.play(); }
+  else{ vid.pause();vid.style.display='none';aud.style.display='block';aud.src=src;media=aud;aud.play(); }
+  setRate(); now.textContent=it.name; curFile=it.file; A=null;B=null;loopOn=false; updAB(); renderMk();
+}
+function updAB(){ document.getElementById('tA').textContent=fmt(A); document.getElementById('tB').textContent=fmt(B);
+  const lb=document.getElementById('loopBtn'); lb.textContent='Boucle '+(loopOn?'ON':'OFF'); lb.classList.toggle('on',loopOn); }
+document.getElementById('setA').onclick=function(){ A=media.currentTime; if(B!=null&&B<=A)B=null; updAB(); };
+document.getElementById('setB').onclick=function(){ B=media.currentTime; if(A!=null&&B<=A)A=null; updAB(); };
+document.getElementById('loopBtn').onclick=function(){ loopOn=!loopOn; if(loopOn&&A!=null)media.currentTime=A; updAB(); };
+document.getElementById('clrAB').onclick=function(){ A=null;B=null;loopOn=false; updAB(); };
+[aud,vid].forEach(function(el){ el.addEventListener('timeupdate',function(){ if(loopOn&&A!=null&&B!=null&&el===media&&media.currentTime>=B) media.currentTime=A; }); });
+document.querySelectorAll('.sp').forEach(function(b){ b.onclick=function(){ curRate=parseFloat(b.dataset.r); setRate();
+  document.querySelectorAll('.sp').forEach(function(x){x.classList.toggle('on',x===b);}); }; });
+function mkKey(){ return 'mk_'+curFile; }
+function getMk(){ try{return JSON.parse(localStorage.getItem(mkKey())||'[]');}catch(e){return[];} }
+function setMk(m){ try{localStorage.setItem(mkKey(),JSON.stringify(m));}catch(e){} }
+function renderMk(){ const box=document.getElementById('mkList'); box.innerHTML=''; if(!curFile)return;
+  getMk().sort(function(a,b){return a.t-b.t;}).forEach(function(m){ const s=document.createElement('span'); s.className='mk';
+    const lab=document.createElement('span'); lab.textContent=fmt(m.t)+' - '+m.name; lab.onclick=function(){ media.currentTime=m.t; media.play(); };
+    const x=document.createElement('span'); x.className='x'; x.textContent='X';
+    x.onclick=function(e){ e.stopPropagation(); const a=getMk(); const idx=a.findIndex(function(z){return z.t===m.t&&z.name===m.name;}); if(idx>=0)a.splice(idx,1); setMk(a); renderMk(); };
+    s.appendChild(lab); s.appendChild(x); box.appendChild(s); }); }
+document.getElementById('addMk').onclick=function(){ if(!curFile)return; const n=prompt('Nom du marqueur ?','marqueur'); if(n===null)return;
+  const m=getMk(); m.push({name:(n||'marqueur'), t:+media.currentTime.toFixed(2)}); setMk(m); renderMk(); };
+</script></body></html>
